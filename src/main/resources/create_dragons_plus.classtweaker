@@ -23,3 +23,8 @@ accessible	class	net/minecraft/world/item/CreativeModeTab$TabVisibility
 # extraer estado. Create Fly tiene esta misma entrada en su create.classtweaker (linea 56), pero
 # los class tweakers no se heredan de una dependencia: cada mod declara los suyos.
 accessible	field	net/minecraft/client/renderer/blockentity/state/BlockEntityRenderState	blockState	Lnet/minecraft/world/level/block/state/BlockState;
+
+# GuiGraphics desaparecio en 26.2 y su reemplazo es GuiGraphicsExtractor, cuyo campo guiRenderState
+# no es publico. AbstractFanCategory lo usa para submitPicturesInPictureState. Create Fly declara
+# esta misma entrada (linea 32 de su create.classtweaker); igual que con blockState, no se hereda.
+accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	guiRenderState	Lnet/minecraft/client/renderer/state/gui/GuiRenderState;

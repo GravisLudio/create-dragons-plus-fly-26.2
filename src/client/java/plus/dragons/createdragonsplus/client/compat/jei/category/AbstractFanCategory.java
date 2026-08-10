@@ -29,7 +29,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -85,14 +85,14 @@ abstract class AbstractFanCategory<R extends Recipe<?>> extends CreateCategory<R
     public void draw(
             RecipeHolder<R> entry,
             IRecipeSlotsView recipeSlotsView,
-            GuiGraphics graphics,
+            GuiGraphicsExtractor graphics,
             double mouseX,
             double mouseY) {
         int xOffsetAmount = 1 - Math.min(3, results(entry.value()).size());
         AllGuiTextures.JEI_SHADOW.render(graphics, 46, 27);
         AllGuiTextures.JEI_SHADOW.render(graphics, 65, 39);
         AllGuiTextures.JEI_LONG_ARROW.render(graphics, 54 + 7 * xOffsetAmount, 51);
-        graphics.guiRenderState.submitPicturesInPictureState(new FanRenderState(
+        graphics.guiRenderState.addPicturesInPictureState(new FanRenderState(
                 new Matrix3x2f(graphics.pose()), 56, 4, catalystState(entry)));
     }
 

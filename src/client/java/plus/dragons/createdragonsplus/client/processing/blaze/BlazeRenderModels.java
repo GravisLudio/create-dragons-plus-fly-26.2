@@ -20,15 +20,15 @@ package plus.dragons.createdragonsplus.client.processing.blaze;
 
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.content.processing.burner.BlazeBurnerRenderer.BlazeBurnerRenderData;
-import com.zurrtum.create.client.content.processing.burner.BlazeBurnerRenderer.HatRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 import plus.dragons.createdragonsplus.api.registry.CDPRegistryEntry;
 
 /** Client registry for addon-owned Blaze head models. */
@@ -60,20 +60,36 @@ public final class BlazeRenderModels {
         return provider == null ? null : provider.hat(context);
     }
 
-    public static void apply(BlazeBurnerRenderData data, BlazeRenderContext context) {
+    /**
+     * En 26.2 los offsets no se pasan por campos: los aplica {@code BlazeBurnerRenderData.submit()}.
+     * Para goggles hace {@code translate(0, headY, 0)} y despues {@code translate(0, 0.5f, 0)}, o sea
+     * el mismo {@code headY + 0.5} que antes se escribia en {@code gogglesHeadY}. Para el sombrero, la
+     * rama sin escala hace {@code headY + 0.75}, identico al viejo {@code hat.offset}. Por eso aca se
+     * dejan de pasar en vez de recalcularlos: duplicarlos desplazaria el modelo al doble.
+     *
+     * <p>El {@code horizontalAngle} viene por parametro porque el campo homonimo del data object paso
+     * de {@code float} a {@code Quaternionf} y ya no sirve para hacer aritmetica. Los dos llamadores
+     * lo tienen en scope.
+     */
+    public static void apply(BlazeBurnerRenderData data, BlazeRenderContext context, float horizontalAngle) {
         PartialModel goggles = goggles(context);
         if (goggles != null) {
-            data.goggles = CachedBuffers.partial(goggles, context.state());
-            data.gogglesHeadY = data.headY + 0.5F;
+            data.goggles = CachedBuffers.partial(goggles, context.state())
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .extractRenderState();
         }
 
         PartialModel hat = hat(context);
         if (hat != null) {
-            data.hat = new HatRenderState();
-            data.hat.layer = RenderTypes.cutoutMovingBlock();
-            data.hat.model = CachedBuffers.partial(hat, context.state());
-            data.hat.angle = data.horizontalAngle + Mth.PI;
-            data.hat.offset = data.headY + 0.75F;
+            // HatRenderState se elimino: data.hat es directamente el render state, y el layer que
+            // antes se fijaba a mano (cutoutMovingBlock) ahora lo elige el propio render state, igual
+            // que para el sombrero de Create.
+            data.hat = CachedBuffers.partial(hat, context.state())
+                    .light(LightCoordsUtil.FULL_BRIGHT)
+                    .extractRenderState();
+            // false = la rama de submit() que aplica headY + 0.75, que es el offset original de DP.
+            data.hatScale = false;
+            data.hatAngle = new Quaternionf().setAngleAxis(horizontalAngle + Mth.PI, 0, 1, 0);
         }
     }
 }

@@ -66,7 +66,7 @@ class FanRecipeCodecTest {
     void coloringCodecPreservesJsonContract() {
         var expected = new ColoringRecipe(
                 List.of(new ProcessingOutput(Items.WOOL.lime().getDefaultInstance())),
-                List.of(Ingredient.of(Items.WHITE_WOOL)),
+                List.of(Ingredient.of(Items.WOOL.white())),
                 Identifier.withDefaultNamespace("lime"),
                 ColoringRecipe.DEFAULT_DYE_FLUID_AMOUNT);
         var json = ColoringRecipe.Serializer.CODEC

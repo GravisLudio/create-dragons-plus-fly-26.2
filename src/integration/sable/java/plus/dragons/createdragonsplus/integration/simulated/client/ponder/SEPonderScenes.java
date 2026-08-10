@@ -123,15 +123,15 @@ public class SEPonderScenes {
         world.setKineticSpeed(util.select().everywhere(), 64f);
         scene.addInstruction(CustomAnimateWorldSectionInstruction.rotate(hoverCraft1, new Vec3(0, 360, 0), 180, SmoothMovementUtils.linear()));
         scene.addInstruction(CustomAnimateWorldSectionInstruction.rotate(hoverCraft2, new Vec3(0, 360, 0), 180, SmoothMovementUtils.linear()));
-        world.setBlock(util.grid().at(2, 3, 1), Blocks.LIME_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(2, 3, 1), Blocks.WOOL.lime().defaultBlockState(), false);
         world.setBlock(util.grid().at(7, 3, 5), Blocks.WATER.defaultBlockState(), false);
 
         scene.idle(5);
-        world.setBlock(util.grid().at(2, 3, 1), Blocks.LIME_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(2, 3, 1), Blocks.WOOL.lime().defaultBlockState(), false);
         world.setBlock(util.grid().at(7, 3, 4), Blocks.WATER.defaultBlockState(), false);
 
         scene.idle(5);
-        world.setBlock(util.grid().at(1, 3, 1), Blocks.LIME_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(1, 3, 1), Blocks.WOOL.lime().defaultBlockState(), false);
         world.setBlock(util.grid().at(7, 4, 3), Blocks.FIRE.defaultBlockState(), false);
         scene.overlay().showText(80)
                 .pointAt(util.vector().centerOf(7, 4, 3))
@@ -179,33 +179,33 @@ public class SEPonderScenes {
         scene.idle(5);
         world.setBlock(util.grid().at(7, 3, 7), Blocks.ICE.defaultBlockState(), false);
         world.setBlock(util.grid().at(4, 4, 1), Blocks.AIR.defaultBlockState(), false);
-        world.setBlock(util.grid().at(4, 3, 1), Blocks.WHITE_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(4, 3, 1), Blocks.WOOL.white().defaultBlockState(), false);
 
         scene.idle(5);
         world.setBlock(util.grid().at(7, 3, 6), Blocks.ICE.defaultBlockState(), false);
         world.setBlock(util.grid().at(3, 4, 1), Blocks.AIR.defaultBlockState(), false);
-        world.setBlock(util.grid().at(3, 3, 1), Blocks.WHITE_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(3, 3, 1), Blocks.WOOL.white().defaultBlockState(), false);
 
         scene.idle(5);
         world.setBlock(util.grid().at(7, 3, 5), Blocks.ICE.defaultBlockState(), false);
         world.setBlock(util.grid().at(2, 4, 1), Blocks.AIR.defaultBlockState(), false);
-        world.setBlock(util.grid().at(2, 3, 1), Blocks.WHITE_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(2, 3, 1), Blocks.WOOL.white().defaultBlockState(), false);
 
         scene.idle(5);
         world.setBlock(util.grid().at(7, 3, 4), Blocks.ICE.defaultBlockState(), false);
         world.setBlock(util.grid().at(1, 4, 1), Blocks.AIR.defaultBlockState(), false);
-        world.setBlock(util.grid().at(1, 3, 1), Blocks.WHITE_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(1, 3, 1), Blocks.WOOL.white().defaultBlockState(), false);
 
         scene.idle(75);
         world.setBlock(util.grid().at(7, 3, 7), Blocks.WATER.defaultBlockState(), false);
-        world.setBlock(util.grid().at(4, 3, 1), Blocks.LIME_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(4, 3, 1), Blocks.WOOL.lime().defaultBlockState(), false);
 
         scene.idle(5);
         world.setBlock(util.grid().at(7, 3, 6), Blocks.WATER.defaultBlockState(), false);
-        world.setBlock(util.grid().at(3, 3, 1), Blocks.LIME_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(3, 3, 1), Blocks.WOOL.lime().defaultBlockState(), false);
 
         scene.idle(5);
         world.setBlock(util.grid().at(7, 3, 5), Blocks.WATER.defaultBlockState(), false);
-        world.setBlock(util.grid().at(2, 3, 1), Blocks.LIME_WOOL.defaultBlockState(), false);
+        world.setBlock(util.grid().at(2, 3, 1), Blocks.WOOL.lime().defaultBlockState(), false);
     }
 }

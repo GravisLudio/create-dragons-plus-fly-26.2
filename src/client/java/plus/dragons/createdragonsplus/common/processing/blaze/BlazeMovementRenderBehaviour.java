@@ -19,6 +19,7 @@
 package plus.dragons.createdragonsplus.common.processing.blaze;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -138,6 +139,9 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
             Font textRenderer,
             MovementContext context,
             VirtualRenderWorld renderWorld,
+            // 26.2: la firma agrega el Pose de la contraption. El estado ya no recibe la posicion por
+            // constructor: lleva pose y pos como campos y los usa en submit().
+            Pose transform,
             Matrix4f worldMatrix) {
         if (!shouldRender(context)) {
             return null;
@@ -148,7 +152,9 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
             heatLevel = HeatLevel.SMOULDERING;
         }
         float horizontalAngle = AngleHelper.rad(getHeadAngle(context).getValue(AnimationTickHolder.getPartialTicks(context.world)));
-        BlazeMovementState renderState = new BlazeMovementState(context.localPos);
+        BlazeMovementState renderState = new BlazeMovementState();
+        renderState.pose = transform;
+        renderState.pos = context.localPos;
         renderState.data = BlazeBurnerRenderer.getBlazeBurnerRenderData(
                 context.world,
                 state,
@@ -161,20 +167,26 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
                 context.hashCode());
         BlazeRenderModels.apply(
                 renderState.data,
-                new BlazeRenderContext(state, heatLevel, null, context.blockEntityData));
+                new BlazeRenderContext(state, heatLevel, null, context.blockEntityData),
+                horizontalAngle);
         return renderState;
     }
 
-    public static class BlazeMovementState extends MovementRenderState {
+    // 26.2: MovementRenderState paso de clase abstracta a interfaz, y su metodo se llama submit, no
+    // render. La transformacion de la contraption la aplica el propio estado con transform(matrices,
+    // pose, pos) antes de delegar en el data object. Plantilla: BlazeBurnerMovementRenderBehaviour
+    // de Create Fly.
+    public static class BlazeMovementState implements MovementRenderState {
         public BlazeBurnerRenderer.BlazeBurnerRenderData data;
-
-        public BlazeMovementState(BlockPos pos) {
-            super(pos);
-        }
+        public Pose pose;
+        public BlockPos pos;
 
         @Override
-        public void render(PoseStack matrices, SubmitNodeCollector queue) {
+        public void submit(PoseStack matrices, SubmitNodeCollector queue) {
+            matrices.pushPose();
+            transform(matrices, pose, pos);
             data.submit(matrices, queue);
+            matrices.popPose();
         }
     }
 }

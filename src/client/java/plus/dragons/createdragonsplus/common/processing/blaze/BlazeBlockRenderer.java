@@ -89,7 +89,7 @@ public class BlazeBlockRenderer<T extends BlazeBlockEntity>
                     false,
                     null,
                     blockEntity.hashCode());
-            BlazeRenderModels.apply(state.blazeData, state.blazeContext);
+            BlazeRenderModels.apply(state.blazeData, state.blazeContext, horizontalAngle);
         }
         extractAdditionalRenderState(blockEntity, state, tickProgress, cameraPos, crumblingOverlay);
     }
