@@ -28,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import plus.dragons.createdragonsplus.CreateDragonsPlus;
@@ -81,7 +82,12 @@ public final class CDPBlocks {
         fluidHatch = register(
                 FLUID_HATCH_ID,
                 FluidHatchBlock::new,
-                BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK)
+                // 26.2: Blocks.COPPER_BLOCK ya no es un Block sino un
+                // WeatheringCopperCollection<Block>, que agrupa las cuatro etapas de oxidacion en
+                // dos ByState (weathering y waxed). El bloque de cobre plano de antes es la etapa
+                // UNAFFECTED de la rama que oxida.
+                BlockBehaviour.Properties.ofFullCopy(
+                        Blocks.COPPER_BLOCK.weathering().pick(WeatheringCopper.WeatherState.UNAFFECTED))
                         .mapColor(MapColor.COLOR_GRAY)
                         .noOcclusion());
     }

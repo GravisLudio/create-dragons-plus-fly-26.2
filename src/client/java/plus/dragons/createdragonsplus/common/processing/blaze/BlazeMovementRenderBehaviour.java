@@ -174,7 +174,7 @@ public class BlazeMovementRenderBehaviour implements MovementRenderBehaviour {
 
         @Override
         public void render(PoseStack matrices, SubmitNodeCollector queue) {
-            data.render(matrices, queue);
+            data.submit(matrices, queue);
         }
     }
 }

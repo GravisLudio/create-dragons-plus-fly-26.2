@@ -52,7 +52,7 @@ class FanRecipeCodecTest {
         var expected = new FreezingRecipe(
                 List.of(new ProcessingOutput(Items.PACKED_ICE.getDefaultInstance())),
                 List.of(Ingredient.of(Items.ICE)));
-        var codec = new FreezingRecipe.Serializer().codec().codec();
+        var codec = FreezingRecipe.serializer().codec().codec();
         var json = codec
                 .encodeStart(registryOps, expected)
                 .getOrThrow();
@@ -65,7 +65,7 @@ class FanRecipeCodecTest {
     @Test
     void coloringCodecPreservesJsonContract() {
         var expected = new ColoringRecipe(
-                List.of(new ProcessingOutput(Items.LIME_WOOL.getDefaultInstance())),
+                List.of(new ProcessingOutput(Items.WOOL.lime().getDefaultInstance())),
                 List.of(Ingredient.of(Items.WHITE_WOOL)),
                 Identifier.withDefaultNamespace("lime"),
                 ColoringRecipe.DEFAULT_DYE_FLUID_AMOUNT);

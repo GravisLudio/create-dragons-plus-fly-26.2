@@ -108,8 +108,8 @@ public abstract class BlazeBlockEntity extends SmartBlockEntity {
                 worldPosition,
                 SoundEvents.BLAZE_SHOOT,
                 SoundSource.BLOCKS,
-                0.125F + level.random.nextFloat() * 0.125F,
-                0.75F - level.random.nextFloat() * 0.25F);
+                0.125F + level.getRandom().nextFloat() * 0.125F,
+                0.75F - level.getRandom().nextFloat() * 0.25F);
     }
 
     protected void spawnParticles(HeatLevel heatLevel) {
@@ -147,7 +147,7 @@ public abstract class BlazeBlockEntity extends SmartBlockEntity {
             return;
         }
         Vec3 center = VecHelper.getCenterOf(worldPosition);
-        RandomSource random = level.random;
+        RandomSource random = level.getRandom();
         for (int i = 0; i < 20; i++) {
             Vec3 offset = VecHelper.offsetRandomly(Vec3.ZERO, random, 0.5F)
                     .multiply(1, 0.25F, 1)

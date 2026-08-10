@@ -209,7 +209,7 @@ public final class ColoringJeiRecipes {
             if (!recipe.matches(craftingInput, level)) {
                 return Optional.empty();
             }
-            ItemStack result = recipe.assemble(craftingInput, level.registryAccess());
+            ItemStack result = recipe.assemble(craftingInput);
             return !result.isEmpty() && result.getCount() == expectedCount
                     ? Optional.of(new Conversion(input, result))
                     : Optional.empty();

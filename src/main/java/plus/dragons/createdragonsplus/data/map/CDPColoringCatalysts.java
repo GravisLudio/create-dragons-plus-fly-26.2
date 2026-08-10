@@ -30,7 +30,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -63,8 +62,18 @@ public final class CDPColoringCatalysts {
         }
         registered = true;
         DataResourceLoader loader = DataResourceLoader.get();
-        loader.registerReloader(RELOADER_ID, new Reloader());
-        loader.addReloaderOrdering(ResourceReloaderKeys.Server.RECIPES, RELOADER_ID);
+        // 26.2: registerReloader(Identifier, Reloader) paso a ser
+        // registerReloadListener(Identifier, Function<HolderLookup.Provider, PreparableReloadListener>).
+        // Reloader ya extiende SimplePreparableReloadListener, asi que entra tal cual en la lambda.
+        loader.registerReloadListener(RELOADER_ID, provider -> new Reloader());
+        // PENDIENTE DE VERIFICAR EN RUNTIME: addReloaderOrdering desaparecio de la API sin reemplazo
+        // directo. La llamada original pedia correr despues de ResourceReloaderKeys.Server.RECIPES.
+        // Fabric ahora ordena por dependencias de estado (DataResourceLoader expone RECIPE_MANAGER_KEY,
+        // ADVANCEMENT_LOADER_KEY y DATA_RESOURCE_STORE_KEY como PreparableReloadListener.StateKey).
+        // Este reloader lee JSON de data maps en prepare() y no toca recetas, y apply() solo guarda el
+        // resultado en `pending` para que applyAfterTags() lo consuma, asi que en teoria el orden no
+        // le importa. Si aparecieran catalizadores vacios al cargar el mundo, el arreglo es declarar
+        // RECIPE_MANAGER_KEY como estado requerido en Reloader.
     }
 
     public static Snapshot snapshot() {

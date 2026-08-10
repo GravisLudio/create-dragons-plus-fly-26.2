@@ -59,9 +59,14 @@ public final class CDPFluids {
         Identifier flowingId = id.withPrefix("flowing_");
         ResourceKey<Fluid> sourceKey = ResourceKey.create(Registries.FLUID, id);
         ResourceKey<Fluid> flowingKey = ResourceKey.create(Registries.FLUID, flowingId);
+        // 26.2: FluidEntry ya construye sus dos fluidos en los inicializadores de campo
+        // (`public FlowableFluid still = new Still()`), y Still/Flowing son clases internas
+        // PRIVADAS de FluidEntry, no anidadas de FlowableFluid: no se instancian desde afuera,
+        // es deliberado. Antes esto hacia `new FlowableFluid.Still(entry)`; ahora solo hay que
+        // registrar los que el entry ya creo. Create Fly hace lo mismo en AllFluidEntries.
         FluidEntry entry = new FluidEntry();
-        entry.still = Registry.register(BuiltInRegistries.FLUID, sourceKey, new FlowableFluid.Still(entry));
-        entry.flowing = Registry.register(BuiltInRegistries.FLUID, flowingKey, new FlowableFluid.Flowing(entry));
+        Registry.register(BuiltInRegistries.FLUID, sourceKey, entry.still);
+        Registry.register(BuiltInRegistries.FLUID, flowingKey, entry.flowing);
         CDPFluidEntry<FlowableFluid> handle = new CDPFluidEntry<>(id, entry.still, entry.flowing, () -> entry.bucket, () -> entry.block);
         RegisteredFluid registeredFluid = new RegisteredFluid(entry, handle);
         INTERNAL.put(id, registeredFluid);

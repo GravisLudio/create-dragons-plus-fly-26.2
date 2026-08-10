@@ -37,6 +37,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +46,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -97,7 +99,7 @@ public class CDPSEFragileTankBreakEffectHandlers {
                 }
             }
             if (CDPSEConfig.fluid().fragileFluidTankLavaSpreadFire.get()) {
-                var d = Direction.getRandom(level.random);
+                var d = Direction.getRandom(level.getRandom());
                 var p = pos.relative(d);
                 if (level.getBlockState(p).isAir()) {
                     if (state.ignitedByLava(level, p, d)) {
@@ -240,7 +242,7 @@ public class CDPSEFragileTankBreakEffectHandlers {
         public void onHitDoRest(FragileFluidTankImpactContext context) {
             forEntitiesInRange(context, LivingEntity.class, entity -> true, entity -> {
                 borrow().applyColoring(entity, context.level());
-                if (entity instanceof EnderMan || entity.getType() == EntityType.SNOW_GOLEM || entity.getType() == EntityType.BLAZE) {
+                if (entity instanceof EnderMan || entity.getType() == EntityTypes.SNOW_GOLEM || entity.getType() == EntityTypes.BLAZE) {
                     entity.hurt(entity.damageSources().drown(), 2);
                 }
             });

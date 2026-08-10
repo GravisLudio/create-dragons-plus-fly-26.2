@@ -32,7 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.world.item.DyeColor;
@@ -62,7 +62,7 @@ public final class CDPCoreDataProvider implements DataProvider {
     private final Path output;
     private final Map<String, JsonElement> files = new TreeMap<>();
 
-    public CDPCoreDataProvider(FabricDataOutput output) {
+    public CDPCoreDataProvider(FabricPackOutput output) {
         this.output = output.getOutputFolder();
     }
 

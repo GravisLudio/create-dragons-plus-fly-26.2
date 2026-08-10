@@ -64,12 +64,12 @@ public class AetherEnchantingFanProcessingType implements FanProcessingType {
 
     @Override
     public void spawnProcessingParticles(Level level, Vec3 pos) {
-        if (level.random.nextInt(8) == 0) {
+        if (level.getRandom().nextInt(8) == 0) {
             level.addParticle(
                     ParticleTypes.ENCHANT,
-                    pos.x + (level.random.nextFloat() - .5f) * .5f,
+                    pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
                     pos.y + .5f,
-                    pos.z + (level.random.nextFloat() - .5f) * .5f,
+                    pos.z + (level.getRandom().nextFloat() - .5f) * .5f,
                     0, 1 / 8f, 0);
         }
     }

@@ -20,6 +20,7 @@ package plus.dragons.createdragonsplus.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -39,20 +40,23 @@ import plus.dragons.createdragonsplus.registry.CDPBlocks;
 import plus.dragons.createdragonsplus.registry.CDPFluids;
 
 public final class CDPCauldrons {
-    public static final CauldronInteraction.InteractionMap DRAGON_BREATH = CauldronInteraction.newInteractionMap("create_dragons_plus_dragon_breath");
+    // En 26.2 CauldronInteraction.InteractionMap paso a ser CauldronInteraction.Dispatcher, y la
+    // factory newInteractionMap(String) desaparecio: el Dispatcher se construye directo y ya no
+    // lleva nombre. El id "create_dragons_plus_dragon_breath" no tiene equivalente y se pierde;
+    // no hacia falta, porque DragonBreathCauldronBlock referencia este campo desde Java y no por id.
+    // Las constantes (EMPTY, WATER, LAVA, POWDER_SNOW) y los helpers fillBucket/emptyBucket se
+    // mudaron de CauldronInteraction a la clase nueva CauldronInteractions, en plural.
+    // Dispatcher.put es package-private: requiere la entrada de classtweaker que agregue el build.
+    public static final CauldronInteraction.Dispatcher DRAGON_BREATH = new CauldronInteraction.Dispatcher();
 
     private CDPCauldrons() {}
 
     public static void register() {
-        CauldronInteraction.EMPTY
-                .map()
-                .put(CDPFluids.DRAGON_BREATH.getBucket(), CDPCauldrons::emptyBucketIntoEmptyCauldron);
-        CauldronInteraction.EMPTY
-                .map()
-                .put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottleIntoEmptyCauldron);
-        DRAGON_BREATH.map().put(Items.BUCKET, CDPCauldrons::fillBucket);
-        DRAGON_BREATH.map().put(Items.GLASS_BOTTLE, CDPCauldrons::fillBottle);
-        DRAGON_BREATH.map().put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottle);
+        CauldronInteractions.EMPTY.put(CDPFluids.DRAGON_BREATH.getBucket(), CDPCauldrons::emptyBucketIntoEmptyCauldron);
+        CauldronInteractions.EMPTY.put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottleIntoEmptyCauldron);
+        DRAGON_BREATH.put(Items.BUCKET, CDPCauldrons::fillBucket);
+        DRAGON_BREATH.put(Items.GLASS_BOTTLE, CDPCauldrons::fillBottle);
+        DRAGON_BREATH.put(Items.DRAGON_BREATH, CDPCauldrons::emptyBottle);
     }
 
     private static InteractionResult emptyBucketIntoEmptyCauldron(
@@ -60,7 +64,7 @@ public final class CDPCauldrons {
         if (!enabled()) {
             return InteractionResult.PASS;
         }
-        return CauldronInteraction.emptyBucket(
+        return CauldronInteractions.emptyBucket(
                 level,
                 pos,
                 player,
@@ -78,7 +82,7 @@ public final class CDPCauldrons {
         if (!enabled()) {
             return InteractionResult.PASS;
         }
-        return CauldronInteraction.fillBucket(
+        return CauldronInteractions.fillBucket(
                 state,
                 level,
                 pos,

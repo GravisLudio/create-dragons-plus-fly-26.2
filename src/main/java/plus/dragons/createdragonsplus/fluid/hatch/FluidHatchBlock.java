@@ -178,7 +178,7 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
                 transfer.get().tankToItem() ? SoundEvents.BUCKET_FILL : SoundEvents.BUCKET_EMPTY,
                 SoundSource.BLOCKS,
                 0.5F,
-                0.9F + level.random.nextFloat() * 0.2F);
+                0.9F + level.getRandom().nextFloat() * 0.2F);
         return InteractionResult.SUCCESS;
     }
 
@@ -226,7 +226,7 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
             }
             FluidVariant variant = view.getResource();
             int availableAmount = (int) Math.min(Integer.MAX_VALUE, view.getAmount());
-            FluidStack available = new FluidStack(variant.getFluid(), availableAmount, variant.getComponents());
+            FluidStack available = new FluidStack(variant.getFluid(), availableAmount, variant.getComponentsPatch());
             if (!filter.test(available)) {
                 continue;
             }
@@ -276,7 +276,7 @@ public final class FluidHatchBlock extends HorizontalDirectionalBlock
             }
             FluidVariant variant = view.getResource();
             int amount = (int) Math.min(Integer.MAX_VALUE, view.getAmount());
-            if (!filter.test(new FluidStack(variant.getFluid(), amount, variant.getComponents()))) {
+            if (!filter.test(new FluidStack(variant.getFluid(), amount, variant.getComponentsPatch()))) {
                 continue;
             }
             try (Transaction transaction = Transaction.openOuter()) {

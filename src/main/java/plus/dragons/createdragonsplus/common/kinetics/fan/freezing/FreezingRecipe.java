@@ -52,9 +52,9 @@ public record FreezingRecipe(List<ProcessingOutput> results, List<Ingredient> in
         return CDPRecipes.FREEZING.getType();
     }
 
-    public static final class Serializer extends SimpleFanRecipeSerializer<FreezingRecipe> {
-        public Serializer() {
-            super(FreezingRecipe::new);
-        }
+    // 26.2: RecipeSerializer es un record final, no se puede extender. Antes esto era una
+    // clase Serializer anidada; ahora es la fabrica que devuelve el record ya armado.
+    public static RecipeSerializer<FreezingRecipe> serializer() {
+        return SimpleFanRecipeSerializer.of(FreezingRecipe::new);
     }
 }

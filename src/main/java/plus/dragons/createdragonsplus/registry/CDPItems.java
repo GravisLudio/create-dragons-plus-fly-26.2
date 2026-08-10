@@ -72,7 +72,12 @@ public final class CDPItems {
                 Rarity.UNCOMMON,
                 true);
 
-        rareBlazePackage = register(
+        // 26.2: PackageItem.styled devuelve Function<Item.Properties, Item> y ya no
+        // Function<..., PackageItem>, asi que T infiere Item y choca con el tipo del campo. El cast
+        // conserva el tipo publico CDPRegistryEntry<PackageItem>, que consumen los addons, en vez de
+        // degradarlo a Item. Si styled dejara de crear PackageItems esto tira ClassCastException en
+        // el registro, o sea al arrancar y de forma ruidosa, no en silencio.
+        rareBlazePackage = (PackageItem) register(
                 RARE_BLAZE_PACKAGE.getId(),
                 PackageItem.styled(new PackageStyle(
                         CreateDragonsPlus.ID, "rare_blaze", 12, 10, 21.0F, true)),
@@ -80,7 +85,7 @@ public final class CDPItems {
                         .stacksTo(1)
                         .fireResistant()
                         .overrideDescription("item.create.rare_package"));
-        rareMarbleGatePackage = register(
+        rareMarbleGatePackage = (PackageItem) register(
                 RARE_MARBLE_GATE_PACKAGE.getId(),
                 PackageItem.styled(new PackageStyle(
                         CreateDragonsPlus.ID, "rare_marble_gate", 12, 10, 21.0F, true)),

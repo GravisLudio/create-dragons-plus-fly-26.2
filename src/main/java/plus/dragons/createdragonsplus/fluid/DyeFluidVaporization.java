@@ -34,13 +34,13 @@ public final class DyeFluidVaporization {
                 SoundEvents.FIRE_EXTINGUISH,
                 SoundSource.BLOCKS,
                 0.5F,
-                2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+                2.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8F);
         for (int index = 0; index < 8; index++) {
             level.addParticle(
                     ParticleTypes.LARGE_SMOKE,
-                    pos.getX() + level.random.nextDouble(),
-                    pos.getY() + level.random.nextDouble(),
-                    pos.getZ() + level.random.nextDouble(),
+                    pos.getX() + level.getRandom().nextDouble(),
+                    pos.getY() + level.getRandom().nextDouble(),
+                    pos.getZ() + level.getRandom().nextDouble(),
                     0.0,
                     0.0,
                     0.0);

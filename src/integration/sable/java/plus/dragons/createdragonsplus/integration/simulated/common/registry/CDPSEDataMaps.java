@@ -26,6 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
@@ -118,7 +119,7 @@ public class CDPSEDataMaps {
                 .add(Blocks.RED_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.RED_CONCRETE, false)
                 .add(Blocks.YELLOW_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.YELLOW_CONCRETE, false)
                 .add(Blocks.ORANGE_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.ORANGE_CONCRETE, false)
-                .add(Blocks.LIME_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.LIME_CONCRETE, false)
+                .add(Blocks.LIME_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.CONCRETE.lime(), false)
                 .add(Blocks.GREEN_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.GREEN_CONCRETE, false)
                 .add(Blocks.CYAN_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.CYAN_CONCRETE, false)
                 .add(Blocks.LIGHT_BLUE_CONCRETE_POWDER.builtInRegistryHolder(), Blocks.LIGHT_BLUE_CONCRETE, false)

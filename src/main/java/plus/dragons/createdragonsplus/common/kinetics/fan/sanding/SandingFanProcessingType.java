@@ -83,7 +83,7 @@ public final class SandingFanProcessingType
                 .filter(AllRecipeTypes.CAN_BE_AUTOMATED)
                 .findFirst()
                 .map(recipe -> ItemHelper.multipliedOutput(
-                        recipe.value().assemble(input, level.registryAccess()), stack.getCount()))
+                        recipe.value().assemble(input), stack.getCount()))
                 .orElse(null);
     }
 
@@ -99,13 +99,13 @@ public final class SandingFanProcessingType
 
     @Override
     public void spawnProcessingParticles(Level level, Vec3 pos, @Nullable ParticleData data) {
-        if (level.random.nextInt(8) == 0) {
+        if (level.getRandom().nextInt(8) == 0) {
             BlockState state = data == null ? Blocks.SAND.defaultBlockState() : data.state;
             level.addParticle(
                     new BlockParticleOption(ParticleTypes.FALLING_DUST, state),
-                    pos.x + (level.random.nextFloat() - .5f) * .5f,
+                    pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
                     pos.y + .5f,
-                    pos.z + (level.random.nextFloat() - .5f) * .5f,
+                    pos.z + (level.getRandom().nextFloat() - .5f) * .5f,
                     0,
                     0,
                     0);
@@ -149,8 +149,8 @@ public final class SandingFanProcessingType
                     AllSoundEvents.SANDING_SHORT.playAt(
                             level,
                             pos,
-                            0.3f + 0.1f * level.random.nextFloat(),
-                            0.9f + 0.2f * level.random.nextFloat(),
+                            0.3f + 0.1f * level.getRandom().nextFloat(),
+                            0.9f + 0.2f * level.getRandom().nextFloat(),
                             true);
                 }
             } else {

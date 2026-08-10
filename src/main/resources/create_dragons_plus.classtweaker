@@ -1,0 +1,25 @@
+classTweaker	v1	official
+
+# Portado desde create_dragons_plus.accesswidener (accessWidener v2 named, MC 1.21.11).
+# En 26.2 el formato es classTweaker v1 y el namespace es `official`: el juego ya viene
+# sin obfuscar, asi que los nombres oficiales son los mismos que usaba `named`.
+#
+# Loom valida cada entrada contra el jar de 26.2 y falla el build entero si un descriptor
+# no matchea. Si alguna de estas dos rompe, comentarla y anotar la consecuencia.
+accessible	method	net/minecraft/world/entity/animal/feline/Cat	setCollarColor	(Lnet/minecraft/world/item/DyeColor;)V
+accessible	method	net/minecraft/world/entity/animal/wolf/Wolf	setCollarColor	(Lnet/minecraft/world/item/DyeColor;)V
+
+# Nuevo en 26.2: CauldronInteraction.Dispatcher.put es package-private, y CDPCauldrons necesita
+# registrar sus interacciones. Antes se hacia con InteractionMap.map().put(), donde el Map venia
+# expuesto y no hacia falta ampliar acceso.
+accessible	method	net/minecraft/core/cauldron/CauldronInteraction$Dispatcher	put	(Lnet/minecraft/world/item/Item;Lnet/minecraft/core/cauldron/CauldronInteraction;)V
+
+# Nuevo en 26.2: Output y TabVisibility pasaron a protected dentro de CreativeModeTab.
+# CDPCreativeModeTabs las necesita para poblar su pestana.
+accessible	class	net/minecraft/world/item/CreativeModeTab$Output
+accessible	class	net/minecraft/world/item/CreativeModeTab$TabVisibility
+
+# Nuevo en 26.2: BlockEntityRenderState.blockState es privado. Los renderers lo necesitan al
+# extraer estado. Create Fly tiene esta misma entrada en su create.classtweaker (linea 56), pero
+# los class tweakers no se heredan de una dependencia: cada mod declara los suyos.
+accessible	field	net/minecraft/client/renderer/blockentity/state/BlockEntityRenderState	blockState	Lnet/minecraft/world/level/block/state/BlockState;

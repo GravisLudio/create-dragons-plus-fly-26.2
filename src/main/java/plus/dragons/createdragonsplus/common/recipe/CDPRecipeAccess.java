@@ -20,7 +20,7 @@ package plus.dragons.createdragonsplus.common.recipe;
 
 import java.util.Collection;
 import java.util.Optional;
-import net.fabricmc.fabric.api.recipe.v1.FabricServerRecipeManager;
+import net.fabricmc.fabric.api.recipe.v1.FabricRecipeAccess;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -43,7 +43,10 @@ public final class CDPRecipeAccess {
     public static <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> getAll(
             Level level, RecipeType<T> type) {
         if (level instanceof ServerLevel serverLevel) {
-            return ((FabricServerRecipeManager) serverLevel.recipeAccess()).getAllOfType(type);
+            // 26.2: getAllOfType se movio de FabricServerRecipeManager a SynchronizedRecipes.
+            // FabricRecipeAccess quedo con un solo metodo, getSynchronizedRecipes(), que es la
+            // puerta de entrada. Misma forma que ya usaba la rama de abajo.
+            return ((FabricRecipeAccess) serverLevel.recipeAccess()).getSynchronizedRecipes().getAllOfType(type);
         }
         return level.recipeAccess().getSynchronizedRecipes().getAllOfType(type);
     }

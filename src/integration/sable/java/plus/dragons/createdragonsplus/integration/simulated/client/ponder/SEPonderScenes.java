@@ -26,6 +26,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.phys.Vec3;
 import plus.dragons.createdragonsplus.common.registry.CDPFluids;

@@ -24,6 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.HoneycombItem;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -77,7 +78,10 @@ public final class CDPRuntimeRecipes {
         Identifier inputId = BuiltInRegistries.BLOCK.getKey(input);
         Identifier id = CreateDragonsPlus.id(inputId.getNamespace() + "/" + inputId.getPath());
         ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
-        SandPaperPolishingRecipe recipe = new SandPaperPolishingRecipe(output.asItem().getDefaultInstance(), Ingredient.of(input.asItem()));
+        // 26.2: SandPaperPolishingRecipe toma ItemStackTemplate (record nuevo de vanilla) en vez de
+        // ItemStack. new ItemStackTemplate(Item) equivale al getDefaultInstance() de antes: cantidad
+        // 1 y componentes por defecto.
+        SandPaperPolishingRecipe recipe = new SandPaperPolishingRecipe(new ItemStackTemplate(output.asItem()), Ingredient.of(input.asItem()));
         event.addRecipe(new RecipeHolder<>(key, recipe));
     }
 }

@@ -20,72 +20,44 @@ package plus.dragons.createdragonsplus.common.advancements.criterion;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.criterion.CriterionValidator;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.PlayerAdvancements.TriggerInstanceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 import plus.dragons.createdragonsplus.common.registry.CDPCriterions;
 import plus.dragons.createdragonsplus.util.CDPCodecs;
 
 /** Criterion trigger evaluated after a server player's statistic value changes. */
 public final class StatTrigger implements CriterionTrigger<StatTrigger.Instance> {
-    private final Map<PlayerAdvancements, Map<Stat<?>, Set<Listener<Instance>>>> listeners = new IdentityHashMap<>();
-
+    // En 26.2 CriterionTrigger ya no lleva sus propios listeners: addPlayerListener,
+    // removePlayerListener y removePlayerListeners salieron de la interfaz. Los mantiene
+    // PlayerAdvancements y se consultan con getTriggerMapForType.
+    //
+    // Consecuencia de diseno: el mapa que devuelve es plano, no indexado por Stat como lo tenia
+    // este trigger, asi que hay que filtrar por stat al recorrer. El comportamiento es el mismo;
+    // el costo pasa de O(1) por stat a O(n) sobre los criterios activos de este trigger, que son
+    // pocos. La copia conserva la defensa del original: otorgar un criterio puede mutar el mapa.
     public void trigger(ServerPlayer player, Stat<?> stat, int value) {
-        Map<Stat<?>, Set<Listener<Instance>>> byStat = listeners.get(player.getAdvancements());
-        if (byStat == null) {
+        PlayerAdvancements advancements = player.getAdvancements();
+        Map<TriggerInstanceKey, Instance> listeners = advancements.getTriggerMapForType(this);
+        if (listeners == null) {
             return;
         }
-        Set<Listener<Instance>> active = byStat.get(stat);
-        if (active == null) {
-            return;
-        }
-        for (Listener<Instance> listener : Set.copyOf(active)) {
-            if (listener.trigger().bounds().matches(value)) {
-                listener.run(player.getAdvancements());
+        for (Map.Entry<TriggerInstanceKey, Instance> entry : Map.copyOf(listeners).entrySet()) {
+            Instance conditions = entry.getValue();
+            if (conditions.stat().equals(stat) && conditions.bounds().matches(value)) {
+                TriggerInstanceKey key = entry.getKey();
+                advancements.award(key.advancement(), key.criterion());
             }
         }
-    }
-
-    @Override
-    public void addPlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
-        listeners.computeIfAbsent(advancements, ignored -> new HashMap<>())
-                .computeIfAbsent(listener.trigger().stat(), ignored -> new LinkedHashSet<>())
-                .add(listener);
-    }
-
-    @Override
-    public void removePlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
-        Map<Stat<?>, Set<Listener<Instance>>> byStat = listeners.get(advancements);
-        if (byStat == null) {
-            return;
-        }
-        Set<Listener<Instance>> active = byStat.get(listener.trigger().stat());
-        if (active != null) {
-            active.remove(listener);
-            if (active.isEmpty()) {
-                byStat.remove(listener.trigger().stat());
-            }
-        }
-        if (byStat.isEmpty()) {
-            listeners.remove(advancements);
-        }
-    }
-
-    @Override
-    public void removePlayerListeners(PlayerAdvancements advancements) {
-        listeners.remove(advancements);
     }
 
     @Override
@@ -108,6 +80,6 @@ public final class StatTrigger implements CriterionTrigger<StatTrigger.Instance>
         }
 
         @Override
-        public void validate(CriterionValidator validator) {}
+        public void validate(ValidationContextSource validator) {}
     }
 }

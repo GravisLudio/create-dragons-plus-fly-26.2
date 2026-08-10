@@ -29,6 +29,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
@@ -64,7 +65,7 @@ public class ProcessingTypeMixins {
                 }
             }
             if (CDPSEConfig.airCurrentBlockInteraction().bulkBlastingSpreadFire.get())
-                return blockState.ignitedByLava(level, pos, Direction.getRandom(level.random));
+                return blockState.ignitedByLava(level, pos, Direction.getRandom(level.getRandom()));
             return false;
         }
 
@@ -87,7 +88,7 @@ public class ProcessingTypeMixins {
             }
 
             if (CDPSEConfig.airCurrentBlockInteraction().bulkBlastingSpreadFire.get()) {
-                pos = pos.relative(Direction.getRandom(level.random));
+                pos = pos.relative(Direction.getRandom(level.getRandom()));
                 if (level.getBlockState(pos).isAir())
                     level.setBlockAndUpdate(pos, EventHooks.fireFluidPlaceBlockEvent(level, pos, pos, BaseFireBlock.getState(level, pos)));
             }

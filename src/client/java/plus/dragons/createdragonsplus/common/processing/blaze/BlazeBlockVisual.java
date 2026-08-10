@@ -40,8 +40,8 @@ import com.zurrtum.create.client.flywheel.lib.visual.SimpleTickableVisual;
 import com.zurrtum.create.client.foundation.render.AllInstanceTypes;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import java.util.function.Consumer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import plus.dragons.createdragonsplus.client.processing.blaze.BlazeRenderContext;
@@ -68,7 +68,7 @@ public class BlazeBlockVisual<T extends BlazeBlockEntity> extends AbstractBlockE
         head = instancerProvider()
                 .instancer(InstanceTypes.TRANSFORMED, Models.partial(blazeModel))
                 .createInstance();
-        head.light(LightTexture.FULL_BRIGHT);
+        head.light(LightCoordsUtil.FULL_BRIGHT);
         animate(partialTick);
     }
 
@@ -175,7 +175,7 @@ public class BlazeBlockVisual<T extends BlazeBlockEntity> extends AbstractBlockE
             smallRods = instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(smallModel))
                     .createInstance();
-            smallRods.light(LightTexture.FULL_BRIGHT);
+            smallRods.light(LightCoordsUtil.FULL_BRIGHT);
         } else {
             instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(smallModel))
@@ -185,7 +185,7 @@ public class BlazeBlockVisual<T extends BlazeBlockEntity> extends AbstractBlockE
             largeRods = instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(largeModel))
                     .createInstance();
-            largeRods.light(LightTexture.FULL_BRIGHT);
+            largeRods.light(LightCoordsUtil.FULL_BRIGHT);
         } else {
             instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(largeModel))
@@ -206,7 +206,7 @@ public class BlazeBlockVisual<T extends BlazeBlockEntity> extends AbstractBlockE
             goggles = instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(model))
                     .createInstance();
-            goggles.light(LightTexture.FULL_BRIGHT);
+            goggles.light(LightCoordsUtil.FULL_BRIGHT);
         } else if (gogglesModel != model) {
             instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(model))
@@ -228,7 +228,7 @@ public class BlazeBlockVisual<T extends BlazeBlockEntity> extends AbstractBlockE
             hat = instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(model))
                     .createInstance();
-            hat.light(LightTexture.FULL_BRIGHT);
+            hat.light(LightCoordsUtil.FULL_BRIGHT);
         } else if (hatModel != model) {
             instancerProvider()
                     .instancer(InstanceTypes.TRANSFORMED, Models.partial(model))
@@ -261,7 +261,7 @@ public class BlazeBlockVisual<T extends BlazeBlockEntity> extends AbstractBlockE
                         AllInstanceTypes.SCROLLING,
                         Models.partial(AllPartialModels.BLAZE_BURNER_FLAME))
                 .createInstance();
-        flame.position(getVisualPosition()).light(LightTexture.FULL_BRIGHT);
+        flame.position(getVisualPosition()).light(LightCoordsUtil.FULL_BRIGHT);
         SpriteShiftEntry spriteShift = heatLevel == HeatLevel.SEETHING
                 ? AllSpriteShifts.SUPER_BURNER_FLAME
                 : AllSpriteShifts.BURNER_FLAME;

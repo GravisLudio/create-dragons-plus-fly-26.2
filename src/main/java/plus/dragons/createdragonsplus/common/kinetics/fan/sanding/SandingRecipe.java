@@ -52,9 +52,9 @@ public record SandingRecipe(List<ProcessingOutput> results, List<Ingredient> ing
         return CDPRecipes.SANDING.getType();
     }
 
-    public static final class Serializer extends SimpleFanRecipeSerializer<SandingRecipe> {
-        public Serializer() {
-            super(SandingRecipe::new);
-        }
+    // 26.2: RecipeSerializer es un record final, no se puede extender. Antes esto era una
+    // clase Serializer anidada; ahora es la fabrica que devuelve el record ya armado.
+    public static RecipeSerializer<SandingRecipe> serializer() {
+        return SimpleFanRecipeSerializer.of(SandingRecipe::new);
     }
 }

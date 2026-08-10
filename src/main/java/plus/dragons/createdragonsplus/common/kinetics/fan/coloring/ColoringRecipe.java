@@ -89,7 +89,14 @@ public record ColoringRecipe(
         return CDPRecipes.COLORING.getType();
     }
 
-    public static final class Serializer implements RecipeSerializer<ColoringRecipe> {
+    // 26.2: RecipeSerializer es un record final y no se puede implementar. Serializer queda como
+    // contenedor de los dos codecs --que son publicos y se referencian desde afuera-- y la fabrica
+    // arma el record. Ver SimpleFanRecipeSerializer para el mismo patron en las recetas simples.
+    public static RecipeSerializer<ColoringRecipe> serializer() {
+        return new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC);
+    }
+
+    public static final class Serializer {
         private static final StreamCodec<RegistryFriendlyByteBuf, List<ProcessingOutput>> OUTPUTS_STREAM_CODEC = ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list());
         private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> INGREDIENTS_STREAM_CODEC = Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list());
         public static final MapCodec<ColoringRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -118,15 +125,5 @@ public record ColoringRecipe(
                 ByteBufCodecs.VAR_INT.encode(buffer, recipe.dyeFluidAmount());
             }
         };
-
-        @Override
-        public MapCodec<ColoringRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ColoringRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

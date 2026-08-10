@@ -40,7 +40,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.feline.Cat;
@@ -184,12 +184,12 @@ public final class ColoringFanProcessingType implements FanProcessingType {
 
     @Override
     public void spawnProcessingParticles(Level level, Vec3 pos) {
-        if (level.random.nextInt(8) == 0) {
+        if (level.getRandom().nextInt(8) == 0) {
             level.addParticle(
                     new DustParticleOptions(variant.color(), 2),
-                    pos.x + (level.random.nextFloat() - .5f) * .5f,
+                    pos.x + (level.getRandom().nextFloat() - .5f) * .5f,
                     pos.y + .5f,
-                    pos.z + (level.random.nextFloat() - .5f) * .5f,
+                    pos.z + (level.getRandom().nextFloat() - .5f) * .5f,
                     0,
                     1 / 8f,
                     0);
@@ -210,7 +210,7 @@ public final class ColoringFanProcessingType implements FanProcessingType {
         if (entity instanceof LivingEntity living && advanceColoringProgress(living)) {
             applyColoringImmediately(living, level);
         }
-        if (entity instanceof EnderMan || entity.getType() == EntityType.SNOW_GOLEM || entity.getType() == EntityType.BLAZE) {
+        if (entity instanceof EnderMan || entity.getType() == EntityTypes.SNOW_GOLEM || entity.getType() == EntityTypes.BLAZE) {
             entity.hurtServer((ServerLevel) level, entity.damageSources().drown(), 2);
         }
         if (entity.isOnFire()) {
@@ -221,7 +221,7 @@ public final class ColoringFanProcessingType implements FanProcessingType {
                     SoundEvents.GENERIC_EXTINGUISH_FIRE,
                     SoundSource.NEUTRAL,
                     0.7f,
-                    1.6f + (level.random.nextFloat() - level.random.nextFloat()) * 0.4f);
+                    1.6f + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.4f);
         }
     }
 
@@ -353,7 +353,7 @@ public final class ColoringFanProcessingType implements FanProcessingType {
                 if (!recipe.matches(input, level)) {
                     continue;
                 }
-                ItemStack result = recipe.assemble(input, level.registryAccess());
+                ItemStack result = recipe.assemble(input);
                 if (!result.isEmpty() && result.getCount() == expectedCount && !result.is(dye.getItem())) {
                     return Optional.of(result);
                 }

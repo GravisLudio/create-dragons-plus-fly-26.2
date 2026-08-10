@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version "${loom_version}"
+    id 'dev.architectury.loom-no-remap' version "${loom_version}"
     id 'java-library'
     id 'maven-publish'
     id 'me.modmuss50.mod-publish-plugin' version '2.0.0-beta.2'
@@ -15,7 +15,7 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
@@ -27,7 +27,8 @@ sourceSets {
 
 loom {
     splitEnvironmentSourceSets()
-    accessWidenerPath = file('src/main/resources/create_dragons_plus.accesswidener')
+    // En 26.2 el formato es classTweaker v1 official, no accessWidener v2 named.
+    accessWidenerPath = file('src/main/resources/create_dragons_plus.classtweaker')
 
     mods {
         create_dragons_plus {
@@ -88,15 +89,42 @@ repositories {
 }
 
 dependencies {
+    // Sin `mappings`: desde 1.21.11-rc3 Mojang publica el juego sin obfuscar y ya no hay
+    // client_mappings en el manifest. officialMojangMappings() falla con
+    // "Failed to find official mojang mappings for 26.2-rc-2". El namespace de produccion
+    // ya es mojmap, no hay paso de remapeo, y por eso las configuraciones mod* no existen.
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
 
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modApi "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-    modApi("maven.modrinth:create-fly:${create_fly_version}") { transitive = false }
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
 
-    modClientCompileOnly "maven.modrinth:jei:${jei_version}"
-    modClientRuntimeOnly "maven.modrinth:jei:${jei_version}"
+    // El artefacto fabric-api es un contenedor: 45 jars anidados, cero clases propias. Como
+    // `implementation` no aporta nada al classpath de compilacion, y el sintoma es
+    // package-does-not-exist en cada import de fabric.api, no un error de jar faltante.
+    // Los 14 modulos que este mod realmente usa van nombrados uno por uno. Ojo que los nombres
+    // de artefacto no siguen a los paquetes: net.fabricmc.fabric.api.client.render.fluid.v1
+    // vive en fabric-rendering-fluids-v1.
+    api fabricApi.module("fabric-api-base", fabric_api_version)                    // event.Event / EventFactory
+    api fabricApi.module("fabric-api-lookup-api-v1", fabric_api_version)           // lookup.v1
+    api fabricApi.module("fabric-data-attachment-api-v1", fabric_api_version)      // attachment.v1
+    api fabricApi.module("fabric-data-generation-api-v1", fabric_api_version)      // datagen.v1
+    api fabricApi.module("fabric-lifecycle-events-v1", fabric_api_version)         // event.lifecycle.v1
+    api fabricApi.module("fabric-loot-api-v3", fabric_api_version)                 // loot.v3
+    api fabricApi.module("fabric-networking-api-v1", fabric_api_version)           // networking.v1 y client.networking.v1
+    api fabricApi.module("fabric-object-builder-api-v1", fabric_api_version)       // object.builder.v1
+    api fabricApi.module("fabric-recipe-api-v1", fabric_api_version)               // recipe.v1
+    api fabricApi.module("fabric-rendering-fluids-v1", fabric_api_version)         // client.render.fluid.v1
+    api fabricApi.module("fabric-rendering-v1", fabric_api_version)                // client.rendering.v1
+    api fabricApi.module("fabric-resource-conditions-api-v1", fabric_api_version)  // resource.conditions.v1
+    api fabricApi.module("fabric-resource-loader-v1", fabric_api_version)          // resource.v1
+    api fabricApi.module("fabric-transfer-api-v1", fabric_api_version)             // transfer.v1
+    // Sigue haciendo falta en runtime para el resto de la API y para la metadata de JiJ.
+    runtimeOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Create Fly embebe Flywheel, Ponder y Catnip, por eso no van por separado.
+    api("maven.modrinth:create-fly:${create_fly_version}") { transitive = false }
+
+    clientCompileOnly "maven.modrinth:jei:${jei_version}"
+    clientRuntimeOnly "maven.modrinth:jei:${jei_version}"
 
     testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -126,7 +154,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 25
 }
 
 tasks.withType(Test).configureEach {
@@ -182,16 +210,21 @@ publishing {
 }
 
 publishMods {
-    file = remapJar.archiveFile
-    additionalFiles.from remapSourcesJar.archiveFile
+    // Sin remapeo en 26.2 no existen remapJar ni remapSourcesJar: son jar y sourcesJar.
+    file = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    additionalFiles.from tasks.named('sourcesJar', Jar).flatMap { it.archiveFile }
     changelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText
     version = mod_version
     type = STABLE
     displayName = "Create: Dragons Plus ${mod_version} for Create-Fly ${create_fly_version}"
     modLoaders.add('fabric')
 
+    // OJO: los projectId originales (CurseForge 1216624, Modrinth dzb1a5WV) son los proyectos
+    // de DragonsPlus, no los de este port. Publicar con esos IDs subiria el jar A SU PROYECTO.
+    // Van por variable de entorno a proposito: si no estan seteadas, el publish falla en vez de
+    // subir a donde no debe. Poner los IDs propios antes de publicar.
     curseforge {
-        projectId = '1216624'
+        projectId = providers.environmentVariable('CURSEFORGE_PROJECT_ID')
         accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
         minecraftVersions.add(minecraft_version)
         requires('create-fly')
@@ -200,7 +233,7 @@ publishMods {
     }
 
     modrinth {
-        projectId = 'dzb1a5WV'
+        projectId = providers.environmentVariable('MODRINTH_PROJECT_ID')
         accessToken = providers.environmentVariable('MODRINTH_TOKEN')
         minecraftVersions.add(minecraft_version)
         requires('create-fly')

@@ -31,7 +31,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -111,7 +111,7 @@ public class BlazeBlockRenderer<T extends BlazeBlockEntity>
         if (state.blazeData != null) {
             matrices.pushPose();
             transformBlaze(state, matrices);
-            state.blazeData.render(matrices, queue);
+            state.blazeData.submit(matrices, queue);
             matrices.popPose();
         }
         submitAfterBlaze(state, matrices, queue, cameraState);

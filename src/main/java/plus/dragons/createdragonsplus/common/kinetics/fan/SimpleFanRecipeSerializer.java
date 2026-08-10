@@ -30,21 +30,28 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
-public class SimpleFanRecipeSerializer<R extends CreateSingleStackRollableRecipe> implements RecipeSerializer<R> {
+/**
+ * En 26.2 RecipeSerializer dejo de ser una interfaz implementable y paso a ser un record final
+ * {@code RecipeSerializer<T>(MapCodec<T>, StreamCodec<RegistryFriendlyByteBuf, T>)}. Como no se
+ * puede extender un record final, esta clase ya no es un serializer sino la fabrica que arma uno:
+ * construye los dos codecs igual que antes y los envuelve en el record.
+ */
+public final class SimpleFanRecipeSerializer {
     private static final StreamCodec<RegistryFriendlyByteBuf, List<ProcessingOutput>> OUTPUTS_STREAM_CODEC = ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list());
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Ingredient>> INGREDIENTS_STREAM_CODEC = Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list());
-    private final MapCodec<R> codec;
-    private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
 
-    public SimpleFanRecipeSerializer(BiFunction<List<ProcessingOutput>, List<Ingredient>, R> factory) {
-        codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    private SimpleFanRecipeSerializer() {}
+
+    public static <R extends CreateSingleStackRollableRecipe> RecipeSerializer<R> of(
+            BiFunction<List<ProcessingOutput>, List<Ingredient>, R> factory) {
+        MapCodec<R> codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ProcessingOutput.CODEC.listOf(1, 12).fieldOf("results").forGetter(R::results),
                 Ingredient.CODEC
                         .listOf(1, 1)
                         .fieldOf("ingredients")
                         .forGetter(recipe -> List.of(recipe.ingredient())))
                 .apply(instance, factory));
-        streamCodec = new StreamCodec<>() {
+        StreamCodec<RegistryFriendlyByteBuf, R> streamCodec = new StreamCodec<>() {
             @Override
             public R decode(RegistryFriendlyByteBuf buffer) {
                 return factory.apply(OUTPUTS_STREAM_CODEC.decode(buffer), INGREDIENTS_STREAM_CODEC.decode(buffer));
@@ -56,15 +63,6 @@ public class SimpleFanRecipeSerializer<R extends CreateSingleStackRollableRecipe
                 INGREDIENTS_STREAM_CODEC.encode(buffer, List.of(recipe.ingredient()));
             }
         };
-    }
-
-    @Override
-    public MapCodec<R> codec() {
-        return codec;
-    }
-
-    @Override
-    public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
-        return streamCodec;
+        return new RecipeSerializer<>(codec, streamCodec);
     }
 }

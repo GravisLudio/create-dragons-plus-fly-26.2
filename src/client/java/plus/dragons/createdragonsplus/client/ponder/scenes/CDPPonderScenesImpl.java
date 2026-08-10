@@ -39,13 +39,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -90,14 +89,14 @@ public final class CDPPonderScenesImpl {
         var belt = util.select().fromTo(0, 1, 1, 2, 2, 4);
         scene.world().showSection(belt, Direction.DOWN);
         var transported = scene.world()
-                .createItemOnBelt(util.grid().at(2, 1, 3), Direction.SOUTH, Items.RED_WOOL.getDefaultInstance());
+                .createItemOnBelt(util.grid().at(2, 1, 3), Direction.SOUTH, Items.WOOL.red().getDefaultInstance());
         scene.overlay()
                 .showText(80)
                 .pointAt(util.vector().topOf(2, 1, 2))
                 .attachKeyFrame()
                 .text("Air Flows passing through Liquid Dye create a Coloring Setup");
         scene.idle(80);
-        scene.world().changeBeltItemTo(transported, Items.LIME_WOOL.getDefaultInstance());
+        scene.world().changeBeltItemTo(transported, Items.WOOL.lime().getDefaultInstance());
         scene.idle(80);
         scene.world().removeItemsFromBelt(util.grid().at(2, 1, 1));
         scene.idle(10);
@@ -127,7 +126,7 @@ public final class CDPPonderScenesImpl {
 
         scene.world().setKineticSpeed(belt.add(util.select().position(0, 0, 4)), 0);
         BlockPos entityPos = util.grid().at(1, 2, 2);
-        var sheep = scene.world().createEntity(level -> createSheep(level, entityPos.getBottomCenter()));
+        var sheep = scene.world().createEntity(level -> createSheep(level, Vec3.atBottomCenterOf(entityPos)));
         scene.overlay()
                 .showText(80)
                 .pointAt(util.vector().topOf(entityPos))
@@ -139,7 +138,7 @@ public final class CDPPonderScenesImpl {
         scene.world().modifyEntity(sheep, Entity::discard);
         scene.idle(10);
 
-        var armorStand = scene.world().createEntity(level -> createLeatherArmorStand(level, entityPos.getBottomCenter()));
+        var armorStand = scene.world().createEntity(level -> createLeatherArmorStand(level, Vec3.atBottomCenterOf(entityPos)));
         scene.overlay()
                 .showText(80)
                 .pointAt(util.vector().topOf(entityPos))
@@ -353,11 +352,11 @@ public final class CDPPonderScenesImpl {
                 .text("Mixing dye with water creates Liquid Dye");
         scene.overlay()
                 .showControls(util.vector().topOf(basin.below()).add(-0.55, 0, 0), Pointing.DOWN, 40)
-                .withItem(Items.LIME_DYE.getDefaultInstance());
+                .withItem(Items.DYE.lime().getDefaultInstance());
         scene.overlay()
                 .showControls(util.vector().topOf(basin.below()).add(0.55, 0, 0), Pointing.DOWN, 40)
                 .withItem(Items.WATER_BUCKET.getDefaultInstance());
-        scene.world().createItemOnBeltLike(basin, Direction.UP, Items.LIME_DYE.getDefaultInstance());
+        scene.world().createItemOnBeltLike(basin, Direction.UP, Items.DYE.lime().getDefaultInstance());
         scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, entity -> setBasinFluid(entity, Fluids.WATER));
         scene.idle(10);
         scene.world().setKineticSpeed(util.select().position(mixer), 32);
@@ -385,7 +384,7 @@ public final class CDPPonderScenesImpl {
         scene.idle(40);
         scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, entity -> {
             setBasinFluid(entity, Fluids.WATER);
-            entity.itemCapability.setItem(0, Items.LIME_DYE.getDefaultInstance());
+            entity.itemCapability.setItem(0, Items.DYE.lime().getDefaultInstance());
             entity.itemCapability.setChanged();
         });
         scene.idle(40);
@@ -417,11 +416,11 @@ public final class CDPPonderScenesImpl {
                 .placeNearTarget()
                 .text("When Liquid Dye meets lava, it forms matching concrete");
         scene.idle(5);
-        scene.world().setBlock(pool, Blocks.LIME_CONCRETE.defaultBlockState(), true);
+        scene.world().setBlock(pool, Blocks.CONCRETE.lime().defaultBlockState(), true);
         scene.idle(20);
         scene.world().showSection(util.select().position(4, 1, 3), Direction.DOWN);
         scene.idle(5);
-        scene.world().setBlock(lava, Blocks.LIME_CONCRETE.defaultBlockState(), true);
+        scene.world().setBlock(lava, Blocks.CONCRETE.lime().defaultBlockState(), true);
         scene.idle(45);
     }
 
@@ -471,7 +470,7 @@ public final class CDPPonderScenesImpl {
     }
 
     private static Sheep createSheep(Level level, Vec3 position) {
-        Sheep sheep = new Sheep(EntityType.SHEEP, level);
+        Sheep sheep = new Sheep(EntityTypes.SHEEP, level);
         sheep.setColor(DyeColor.WHITE);
         sheep.setPos(position.x, position.y, position.z);
         sheep.xo = position.x;
@@ -498,11 +497,12 @@ public final class CDPPonderScenesImpl {
 
     private static void dyeArmorStand(Entity entity) {
         ArmorStand armorStand = (ArmorStand) entity;
-        DyeItem limeDye = DyeItem.byColor(DyeColor.LIME);
+        // 26.2: applyDyes toma List<DyeColor> en vez de List<DyeItem>, y DyeItem.byColor ya no
+        // existe. Se le pasa el color directo, con lo que el rodeo por el item desaparece.
         for (EquipmentSlot slot : List.of(
                 EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD)) {
             ItemStack armor = armorStand.getItemBySlot(slot);
-            armorStand.setItemSlot(slot, DyedItemColor.applyDyes(armor, List.of(limeDye)));
+            armorStand.setItemSlot(slot, DyedItemColor.applyDyes(armor, List.of(DyeColor.LIME)));
         }
     }
 

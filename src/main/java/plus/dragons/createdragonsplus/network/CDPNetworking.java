@@ -35,9 +35,9 @@ public final class CDPNetworking {
             return;
         }
         registered = true;
-        PayloadTypeRegistry.configurationS2C()
+        PayloadTypeRegistry.clientboundConfiguration()
                 .register(ColoringCatalystSyncPayload.TYPE, ColoringCatalystSyncPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C()
+        PayloadTypeRegistry.clientboundPlay()
                 .register(ColoringCatalystSyncPayload.TYPE, ColoringCatalystSyncPayload.STREAM_CODEC);
         ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (ServerConfigurationNetworking.canSend(handler, ColoringCatalystSyncPayload.TYPE)) {

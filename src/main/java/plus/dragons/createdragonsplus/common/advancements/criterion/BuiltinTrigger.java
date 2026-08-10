@@ -20,47 +20,31 @@ package plus.dragons.createdragonsplus.common.advancements.criterion;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.criterion.CriterionValidator;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.PlayerAdvancements.TriggerInstanceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 
 /** A small trigger that can be awarded directly by library consumers. */
 public class BuiltinTrigger implements CriterionTrigger<BuiltinTrigger>, CriterionTriggerInstance {
-    private final Map<PlayerAdvancements, Set<Listener<BuiltinTrigger>>> listeners = new IdentityHashMap<>();
     private final Codec<BuiltinTrigger> codec = MapCodec.unitCodec(this);
 
+    // En 26.2 CriterionTrigger ya no lleva sus propios listeners: addPlayerListener,
+    // removePlayerListener y removePlayerListeners salieron de la interfaz. Ahora los mantiene
+    // PlayerAdvancements y se consultan con getTriggerMapForType. La copia del keySet conserva
+    // la defensa del codigo original: otorgar un criterio puede mutar el mapa mientras se itera.
     public void trigger(ServerPlayer player) {
-        Set<Listener<BuiltinTrigger>> active = listeners.get(player.getAdvancements());
-        if (active != null) {
-            Set.copyOf(active).forEach(listener -> listener.run(player.getAdvancements()));
-        }
-    }
-
-    @Override
-    public final void addPlayerListener(PlayerAdvancements advancements, Listener<BuiltinTrigger> listener) {
-        listeners.computeIfAbsent(advancements, ignored -> new LinkedHashSet<>()).add(listener);
-    }
-
-    @Override
-    public final void removePlayerListener(PlayerAdvancements advancements, Listener<BuiltinTrigger> listener) {
-        Set<Listener<BuiltinTrigger>> active = listeners.get(advancements);
-        if (active != null) {
-            active.remove(listener);
-            if (active.isEmpty()) {
-                listeners.remove(advancements);
+        PlayerAdvancements advancements = player.getAdvancements();
+        Map<TriggerInstanceKey, BuiltinTrigger> listeners = advancements.getTriggerMapForType(this);
+        if (listeners != null) {
+            for (TriggerInstanceKey key : Set.copyOf(listeners.keySet())) {
+                advancements.award(key.advancement(), key.criterion());
             }
         }
-    }
-
-    @Override
-    public final void removePlayerListeners(PlayerAdvancements advancements) {
-        listeners.remove(advancements);
     }
 
     @Override
@@ -69,5 +53,5 @@ public class BuiltinTrigger implements CriterionTrigger<BuiltinTrigger>, Criteri
     }
 
     @Override
-    public void validate(CriterionValidator validator) {}
+    public void validate(ValidationContextSource validator) {}
 }
