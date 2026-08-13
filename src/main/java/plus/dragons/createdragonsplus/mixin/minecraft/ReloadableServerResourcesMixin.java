@@ -36,7 +36,11 @@ public abstract class ReloadableServerResourcesMixin {
     @Final
     private RecipeManager recipes;
 
-    @Inject(method = "updateStaticRegistryTags()V", at = @At("TAIL"))
+    // 26.2: updateStaticRegistryTags() paso a llamarse updateComponentsAndStaticRegistryTags(),
+    // porque ahora tambien resuelve los DataComponentInitializers pendientes ademas de las tags.
+    // Este es el hook que dispara CDPColoringCatalysts.applyAfterTags(): si no engancha, los
+    // catalizadores de coloring quedan vacios y no hay ningun error que lo delate.
+    @Inject(method = "updateComponentsAndStaticRegistryTags()V", at = @At("TAIL"))
     private void createDragonsPlus$afterStaticTagsUpdated(CallbackInfo callbackInfo) {
         CDPColoringCatalysts.applyAfterTags();
         UpdateRecipesEvent.fire(recipes);

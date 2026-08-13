@@ -137,6 +137,8 @@ processResources {
     inputs.property 'loader_version', loader_version
     inputs.property 'fabric_api_version', fabric_api_version
     inputs.property 'create_version_range', create_version_range
+    inputs.property 'minecraft_version_range', minecraft_version_range
+    inputs.property 'jei_version', jei_version
 
     filesMatching('fabric.mod.json') {
         expand(
@@ -144,7 +146,9 @@ processResources {
                 minecraft_version: minecraft_version,
                 loader_version: loader_version,
                 fabric_api_version: fabric_api_version,
-                create_version_range: create_version_range
+                create_version_range: create_version_range,
+                minecraft_version_range: minecraft_version_range,
+                jei_version: jei_version
         )
     }
 

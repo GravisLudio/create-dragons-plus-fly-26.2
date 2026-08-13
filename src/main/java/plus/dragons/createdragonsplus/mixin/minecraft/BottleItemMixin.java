@@ -28,7 +28,11 @@ import plus.dragons.createdragonsplus.registry.CDPAttachments;
 
 @Mixin(BottleItem.class)
 public abstract class BottleItemMixin {
-    @Inject(method = "method_7726", at = @At("HEAD"), cancellable = true)
+    // El target era "method_7726", el nombre intermediary del predicado. En 26.2 no existe
+    // intermediary: el juego viene sin obfuscar y los mixins apuntan al nombre real, que aca es el
+    // lambda de BottleItem.use que filtra las nubes de area. Va con descriptor completo porque el
+    // indice de un lambda depende del orden de compilacion y conviene que falle ruidoso si cambia.
+    @Inject(method = "lambda$use$0(Lnet/minecraft/world/entity/AreaEffectCloud;)Z", at = @At("HEAD"), cancellable = true)
     private static void createDragonsPlus$acceptVaporizedDragonBreath(
             AreaEffectCloud cloud, CallbackInfoReturnable<Boolean> callback) {
         if (Boolean.TRUE.equals(cloud.getAttached(CDPAttachments.DRAGON_BREATH_CLOUD))) {

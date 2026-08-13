@@ -67,10 +67,9 @@ public final class CDPFluidRenderers {
      * <li>color y distancia de niebla pasan a {@code FOG_COLOR} y {@code FOG_DISTANCE} via {@code fog(..)}
      * </ul>
      *
-     * <p><b>Sin verificar en el juego:</b> ya no se declara la capa de render. Antes esto llamaba
-     * {@code BlockRenderLayerMap.putFluids(TRANSLUCENT, ..)} y ese metodo no existe mas. Create Fly
-     * tampoco declara capa para ninguno de sus fluidos, asi que esto hace lo mismo que upstream y la
-     * capa la resuelve vanilla — pero si los tintes de dye se vieran opacos, el problema esta aca.
+     * <p>La translucencia, que antes se pedia con {@code BlockRenderLayerMap.putFluids(TRANSLUCENT, ..)},
+     * ahora se declara por material: {@code Material(Identifier, boolean forceTranslucent)}. Por eso
+     * los dos materiales se construyen con {@code true}.
      */
     private static void register(
             CDPFluidEntry<? extends FlowableFluid> entry,
@@ -79,11 +78,18 @@ public final class CDPFluidRenderers {
             int fogColor,
             FogDistanceSupplier fogDistance) {
         FlowableFluid source = entry.getSource();
-        // El cuarto argumento es el BlockTintSource de vanilla; va null porque el tinte lo aporta
-        // TINT, que es lo que consulta AllFluidConfigs.getTint antes de mirar el del modelo.
+        // El cuarto argumento es el BlockTintSource de vanilla, y NO puede ir null aca. Create Fly lo
+        // pasa null en su propio model() porque sus texturas de fluido ya vienen coloreadas (la miel
+        // es amarilla en el PNG). Las de dye son escala de grises y dependen del tinte: sin
+        // BlockTintSource, las 16 variantes se renderizan identicas y blancas.
+        // El tercer argumento sigue siendo null: es el material de overlay, que estos fluidos no usan.
         AllFluidConfigs.MODEL.put(
                 source,
-                new FluidModel.Unbaked(new Material(stillTexture), new Material(flowTexture), null, null));
+                new FluidModel.Unbaked(
+                        new Material(stillTexture, true),
+                        new Material(flowTexture, true),
+                        null,
+                        state -> 0xFF000000 | fogColor));
         AllFluidConfigs.tint(source, (fluid, components) -> 0xFF000000 | fogColor);
         // fog() y tint() registran la variante still y la flowing por su cuenta.
         AllFluidConfigs.fog(source, fogColor, fogDistance);

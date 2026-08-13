@@ -1,3 +1,0 @@
-accessWidener	v2	named
-accessible	method	net/minecraft/world/entity/animal/feline/Cat	setCollarColor	(Lnet/minecraft/world/item/DyeColor;)V
-accessible	method	net/minecraft/world/entity/animal/wolf/Wolf	setCollarColor	(Lnet/minecraft/world/item/DyeColor;)V

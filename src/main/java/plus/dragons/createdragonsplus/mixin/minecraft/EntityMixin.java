@@ -30,6 +30,25 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import plus.dragons.createdragonsplus.registry.CDPTags;
 
+// DESACTIVADO EN 26.2 — sacado de create_dragons_plus.mixins.json, el codigo se conserva.
+//
+// Este mixin hacia que los fluidos con la tag SWIMMABLE_FLUIDS se comportaran como agua para nadar:
+// llamaba updateFluidHeightAndDoFluidPushing(tag, escala) y despues fusionaba la altura obtenida
+// dentro de la entrada de WATER del mapa fluidHeight.
+//
+// En 26.2 nada de eso existe. La interaccion con fluidos se mudo a net.minecraft.world.entity.
+// EntityFluidInteraction, que recibe en su constructor el CONJUNTO de tags que rastrea y guarda las
+// alturas en Trackers privados; Entity ya no tiene el campo fluidHeight ni el metodo shadoweado.
+// Expone applyCurrentTo(tag, entity, escala), getFluidHeight(tag), isInFluid(tag), isEyeInFluid(tag).
+//
+// Para reactivarlo hay que resolver dos cosas: (1) que CDPTags.SWIMMABLE_FLUIDS quede dentro del
+// conjunto rastreado, que hoy se fija al construir EntityFluidInteraction, y (2) reemplazar la
+// fusion de alturas por interceptar getFluidHeight/isInFluid para la tag WATER y devolver el maximo
+// entre agua y la tag propia. Create Fly no sirve de plantilla acá: su EntityFluidInteractionMixin
+// solo detecta si la entidad esta dentro de un fluido del mod, para niebla, no para nadar.
+//
+// CONSECUENCIA MIENTRAS ESTE DESACTIVADO: no se puede nadar en los fluidos de Dragons Plus; se
+// comportan como cualquier fluido no-agua. No hay error ni aviso en consola.
 @Mixin(Entity.class)
 public abstract class EntityMixin {
     @Shadow
