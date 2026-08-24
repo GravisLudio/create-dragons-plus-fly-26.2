@@ -40,13 +40,27 @@ import plus.dragons.createdragonsplus.registry.CDPBlocks;
 import plus.dragons.createdragonsplus.registry.CDPFluids;
 
 public final class CDPCauldrons {
-    // En 26.2 CauldronInteraction.InteractionMap paso a ser CauldronInteraction.Dispatcher, y la
-    // factory newInteractionMap(String) desaparecio: el Dispatcher se construye directo y ya no
-    // lleva nombre. El id "create_dragons_plus_dragon_breath" no tiene equivalente y se pierde;
-    // no hacia falta, porque DragonBreathCauldronBlock referencia este campo desde Java y no por id.
-    // Las constantes (EMPTY, WATER, LAVA, POWDER_SNOW) y los helpers fillBucket/emptyBucket se
-    // mudaron de CauldronInteraction a la clase nueva CauldronInteractions, en plural.
-    // Dispatcher.put es package-private: requiere la entrada de classtweaker que agregue el build.
+    // En 26.2 CauldronInteraction.InteractionMap paso a ser CauldronInteraction.Dispatcher, y las
+    // constantes (EMPTY, WATER, LAVA) junto con los helpers fillBucket/emptyBucket se mudaron a la
+    // clase nueva CauldronInteractions, en plural. Esos helpers son public en 26.2 y se usan tal cual.
+    //
+    // La factory CauldronInteractions.newDispatcher(String) NO desaparecio: sigue existiendo, pero es
+    // private static, por eso no se ve desde aca. Upstream la usa en su rama 26.1.2 abriendola con un
+    // access widener. Este port la evita y construye el Dispatcher directo, perdiendo el id
+    // "create_dragons_plus_dragon_breath".
+    //
+    // Ese id es deliberado, no un descuido. Lo unico que hace newDispatcher con el nombre es
+    // registrar el Dispatcher en CauldronInteractions.ID_MAPPER, un LateBoundIdMapper que alimenta
+    // CauldronInteractions.CODEC para resolver dispatchers por id al deserializar. DragonBreathCauldronBlock
+    // usa simpleCodec(), que solo serializa las Properties del bloque y nunca el Dispatcher, y recibe
+    // este campo por constructor desde Java. Nada lo busca por id, asi que registrarlo obligaria a
+    // ampliar el acceso a un metodo privado a cambio de nada.
+    //
+    // Si algun dia un bloque de este mod serializa su Dispatcher via CauldronInteractions.CODEC, hay
+    // que volver aca: en ese caso si hace falta el id, y con el la entrada de classtweaker para
+    // newDispatcher.
+    //
+    // Dispatcher.put sigue siendo package-private: requiere la entrada de classtweaker que ya agrega el build.
     public static final CauldronInteraction.Dispatcher DRAGON_BREATH = new CauldronInteraction.Dispatcher();
 
     private CDPCauldrons() {}

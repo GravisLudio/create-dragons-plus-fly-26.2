@@ -15,6 +15,7 @@
     "create.VanillaFluidTargetsMixin",
     "minecraft.BottleItemMixin",
     "minecraft.ConcretePowderBlockMixin",
+    "minecraft.EntityMixin",
     "minecraft.LiquidBlockMixin",
     "minecraft.PointedDripstoneBlockMixin",
     "minecraft.RecipeManagerAccessor",

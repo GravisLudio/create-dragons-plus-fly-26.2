@@ -18,59 +18,73 @@
 
 package plus.dragons.createdragonsplus.mixin.minecraft;
 
-import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.level.material.Fluid;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import plus.dragons.createdragonsplus.registry.CDPTags;
 
-// DESACTIVADO EN 26.2 — sacado de create_dragons_plus.mixins.json, el codigo se conserva.
+// REACTIVADO EN 26.2 con la implementacion de upstream (commit ed0bcc8, migracion a 26.1.2).
 //
-// Este mixin hacia que los fluidos con la tag SWIMMABLE_FLUIDS se comportaran como agua para nadar:
-// llamaba updateFluidHeightAndDoFluidPushing(tag, escala) y despues fusionaba la altura obtenida
-// dentro de la entrada de WATER del mapa fluidHeight.
+// La version anterior de este mixin quedo desactivada al portar de 1.21.11 a 26.2, porque la
+// interaccion con fluidos se mudo a net.minecraft.world.entity.EntityFluidInteraction: Entity ya no
+// tiene el campo fluidHeight ni updateFluidHeightAndDoFluidPushing. Como este repo salteo la
+// migracion intermedia a 26.1.2, hubo que resolverlo a ciegas y se dejo el mixin fuera del
+// create_dragons_plus.mixins.json, con la consecuencia de no poder nadar en los fluidos del mod.
 //
-// En 26.2 nada de eso existe. La interaccion con fluidos se mudo a net.minecraft.world.entity.
-// EntityFluidInteraction, que recibe en su constructor el CONJUNTO de tags que rastrea y guarda las
-// alturas en Trackers privados; Entity ya no tiene el campo fluidHeight ni el metodo shadoweado.
-// Expone applyCurrentTo(tag, entity, escala), getFluidHeight(tag), isInFluid(tag), isEyeInFluid(tag).
+// Upstream resolvio exactamente eso en 26.1.2 y su solucion aplica sin cambios en 26.2. Verificado
+// contra los jars de las dos versiones:
+//   - EntityFluidInteraction.class es BYTE POR BYTE identico entre 26.1.2 y 26.2.
+//   - Entity.fluidInteraction sigue siendo private final del mismo tipo.
+//   - Entity.updateFluidInteraction()Z sigue siendo protected, y la llamada a
+//     EntityFluidInteraction.isInFluid(TagKey)Z sigue siendo ordinal 0 (pc=27).
+//   - Entity.<init>(EntityType, Level) sigue construyendo EntityFluidInteraction(Set) como ordinal 0.
 //
-// Para reactivarlo hay que resolver dos cosas: (1) que CDPTags.SWIMMABLE_FLUIDS quede dentro del
-// conjunto rastreado, que hoy se fija al construir EntityFluidInteraction, y (2) reemplazar la
-// fusion de alturas por interceptar getFluidHeight/isInFluid para la tag WATER y devolver el maximo
-// entre agua y la tag propia. Create Fly no sirve de plantilla acá: su EntityFluidInteractionMixin
-// solo detecta si la entidad esta dentro de un fluido del mod, para niebla, no para nadar.
-//
-// CONSECUENCIA MIENTRAS ESTE DESACTIVADO: no se puede nadar en los fluidos de Dragons Plus; se
-// comportan como cualquier fluido no-agua. No hay error ni aviso en consola.
+// Las tres inyecciones se apoyan en esos puntos, asi que ninguna necesito adaptacion.
 @Mixin(Entity.class)
 public abstract class EntityMixin {
     @Shadow
-    protected boolean wasTouchingWater;
+    @Final
+    private EntityFluidInteraction fluidInteraction;
 
-    @Shadow
-    protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
+    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;<init>(Ljava/util/Set;)V"), index = 0)
+    private Set<TagKey<Fluid>> createDragonsPlus$trackSwimmableFluid(Set<TagKey<Fluid>> trackedFluids) {
+        Set<TagKey<Fluid>> expanded = new HashSet<>(trackedFluids);
+        expanded.add(CDPTags.SWIMMABLE_FLUIDS);
+        return expanded;
+    }
 
-    @Shadow
-    public abstract boolean updateFluidHeightAndDoFluidPushing(TagKey<Fluid> tag, double motionScale);
+    @ModifyExpressionValue(method = "updateFluidInteraction", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;isInFluid(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0))
+    private boolean createDragonsPlus$treatSwimmableFluidAsWater(boolean touchingWater) {
+        return touchingWater || fluidInteraction.isInFluid(CDPTags.SWIMMABLE_FLUIDS);
+    }
 
-    @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At("RETURN"), cancellable = true)
-    private void createDragonsPlus$updateSwimmableFluid(CallbackInfoReturnable<Boolean> callback) {
-        if (!updateFluidHeightAndDoFluidPushing(CDPTags.SWIMMABLE_FLUIDS, 0.014)) {
-            return;
+    @Inject(method = "updateFluidInteraction", at = @At("RETURN"))
+    private void createDragonsPlus$applySwimmableFluidCurrent(CallbackInfoReturnable<Boolean> callback) {
+        Entity entity = (Entity) (Object) this;
+        if (entity.isPushedByFluid() && fluidInteraction.isInFluid(CDPTags.SWIMMABLE_FLUIDS)) {
+            fluidInteraction.applyCurrentTo(CDPTags.SWIMMABLE_FLUIDS, entity, 0.014);
         }
-        fluidHeight.put(
-                FluidTags.WATER,
-                Math.max(
-                        fluidHeight.getDouble(FluidTags.WATER),
-                        fluidHeight.getDouble(CDPTags.SWIMMABLE_FLUIDS)));
-        wasTouchingWater = true;
-        callback.setReturnValue(true);
+    }
+
+    @Inject(method = "getFluidHeight", at = @At("HEAD"), cancellable = true)
+    private void createDragonsPlus$includeSwimmableFluidHeight(
+            TagKey<Fluid> tag, CallbackInfoReturnable<Double> callback) {
+        if (tag.equals(FluidTags.WATER)) {
+            callback.setReturnValue(Math.max(
+                    fluidInteraction.getFluidHeight(FluidTags.WATER),
+                    fluidInteraction.getFluidHeight(CDPTags.SWIMMABLE_FLUIDS)));
+        }
     }
 }
