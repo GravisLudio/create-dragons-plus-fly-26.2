@@ -45,11 +45,11 @@ import plus.dragons.createdragonsplus.registry.CDPTags;
 //
 // Upstream resolvio exactamente eso en 26.1.2 y su solucion aplica sin cambios en 26.2. Verificado
 // contra los jars de las dos versiones:
-//   - EntityFluidInteraction.class es BYTE POR BYTE identico entre 26.1.2 y 26.2.
-//   - Entity.fluidInteraction sigue siendo private final del mismo tipo.
-//   - Entity.updateFluidInteraction()Z sigue siendo protected, y la llamada a
-//     EntityFluidInteraction.isInFluid(TagKey)Z sigue siendo ordinal 0 (pc=27).
-//   - Entity.<init>(EntityType, Level) sigue construyendo EntityFluidInteraction(Set) como ordinal 0.
+// - EntityFluidInteraction.class es BYTE POR BYTE identico entre 26.1.2 y 26.2.
+// - Entity.fluidInteraction sigue siendo private final del mismo tipo.
+// - Entity.updateFluidInteraction()Z sigue siendo protected, y la llamada a
+// EntityFluidInteraction.isInFluid(TagKey)Z sigue siendo ordinal 0 (pc=27).
+// - Entity.<init>(EntityType, Level) sigue construyendo EntityFluidInteraction(Set) como ordinal 0.
 //
 // Las tres inyecciones se apoyan en esos puntos, asi que ninguna necesito adaptacion.
 @Mixin(Entity.class)
