@@ -1,18 +1,19 @@
-## Create: Dragons Plus 1.11.4 Preview 2
+## Create: Dragons Plus 1.11.4 Preview 2 for Minecraft 26.2
+
+First build for Minecraft 26.2 and Create Fly 6.0.9. This is the same library revision as the 1.21.11 Preview 2 release, rebuilt for 26.2; the public API is unchanged.
 
 ### Added
 
-* Restored the downstream Blaze machine foundations: `BlazeBlock`, `BlazeBlockEntity`, and `BlazeMovementBehaviour`.
-* Added Create-Fly 1.21.11 render-state, Flywheel Visual, contraption rendering, and client model-provider APIs for addon-owned Blaze machines.
-* Restored `StressConfig` with direct `Identifier`, `Block`, and `CDPRegistryEntry` registration methods.
-* Added a non-packaged API consumer compile check covering the public Blaze and stress extension points.
+* Support for Minecraft 26.2 and Create Fly 6.0.9.
 
-### Changed
+### Fixed
 
-* Blaze hat and goggles models are now registered from the client source set through `BlazeRenderModels`; common block entities no longer expose client `PartialModel` types.
-* Stress defaults must be registered before the config is built, and the same `StressConfig` instance must be reused during config reloads.
+* Fixed dye fluids rendering white and identical across all sixteen colours. The greyscale fluid texture was drawn without its block tint.
+* Fixed coloring catalysts silently staying empty, which left fan coloring recipes unable to find their catalyst.
+* Fixed the mod failing to load on 26.2 through a stale access widener reference and a Minecraft version declared as an exact build rather than a range.
 
 ### Compatibility
 
+* Swimming in this mod's fluids, and their camera fog while submerged, are restored on 26.2.
 * Registrate transform methods, NeoForge render-layer queries, and external Flywheel types remain intentionally unsupported. See `MIGRATION.md` for direct replacements.
 * This preview supersedes `1.11.4-p1`; published `p1` artifacts must not be overwritten.
