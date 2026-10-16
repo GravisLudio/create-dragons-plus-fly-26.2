@@ -140,6 +140,16 @@ Generated conditional resources use `fabric:load_conditions`. A shipped data pac
 
 JEI, Ponder scenes, Blaze renderers and Visuals, partial models, fluid render handlers, fog handling, and client configuration are in the Fabric client source set. Do not reference those packages from common/server initialization code.
 
+## Restored add-on APIs (1.11.4-p3)
+
+These classes exist in the NeoForge 1.21.1 release and were missing from the Create-Fly builds. They keep their package names.
+
+- `common.recipe.RecipeConverter` converts one recipe into another and caches the result. `cached(...)` is unchanged. The NeoForge build subscribed to `AddReloadListenerEvent`; here Dragons Plus installs one reload listener from its own initializer (`RecipeConverter.register()`), so add-ons only call `cached(...)`. `RecipeConverter.invalidateAll()` empties every cache on demand.
+- `client.ponder.PonderTagGroups` (client source set) lets a `PonderPlugin` collect tag entries into groups from `registerTags`: `registerGroup`, `addToGroup(helper, tag, group).add/addHidden(...)`. Registration is bracketed by a client mixin on `PonderIndex.registerAll`. **The Ponder tag screen does not collapse grouped entries yet**: the carousel button and tooltip of the NeoForge build still have to be ported to the 26.2 GUI, so every member is shown as an ordinary entry. Members are still registered with their native Ponder tag, so nothing is lost.
+- `util.CodeReference`, `util.ErrorMessages` and `util.FieldsNullabilityUnknownByDefault`.
+
+Not restored: `BlockFreezer`/`CDPBlockFreezers`/`FreezeCondition` (only Brewin' and Chewin' uses them), `RuntimePackResources` and `CDPRegistrate` (Registrate does not exist in Create-Fly; runtime tags become ordinary data).
+
 ## Disabled integrations
 
 The seven old integrations are not included in this release. They can return after their Fabric 1.21.11 dependencies are available and each integration is migrated independently. Dependency-free soft tags such as `c:quicksands` remain valid.

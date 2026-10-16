@@ -123,6 +123,9 @@ dependencies {
     // Create Fly embebe Flywheel, Ponder y Catnip, por eso no van por separado.
     api("maven.modrinth:create-fly:${create_fly_version}") { transitive = false }
 
+    // Solo anotaciones (util.FieldsNullabilityUnknownByDefault usa TypeQualifierDefault); no se empaqueta.
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+
     clientCompileOnly "maven.modrinth:jei:${jei_version}"
     clientRuntimeOnly "maven.modrinth:jei:${jei_version}"
 

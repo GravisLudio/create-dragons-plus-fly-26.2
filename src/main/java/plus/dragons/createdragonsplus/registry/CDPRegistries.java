@@ -18,6 +18,7 @@
 
 package plus.dragons.createdragonsplus.registry;
 
+import plus.dragons.createdragonsplus.common.recipe.RecipeConverter;
 import plus.dragons.createdragonsplus.common.registry.CDPCriterions;
 import plus.dragons.createdragonsplus.data.condition.ConfigFeatureResourceCondition;
 import plus.dragons.createdragonsplus.data.map.CDPColoringCatalysts;
@@ -50,6 +51,7 @@ public final class CDPRegistries {
         CDPCriterions.register();
         CDPColoringCatalysts.register();
         CDPRuntimeRecipes.register();
+        RecipeConverter.register();
         CDPNetworking.register();
     }
 }

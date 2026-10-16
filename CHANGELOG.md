@@ -1,3 +1,17 @@
+## Create: Dragons Plus 1.11.4 Preview 3 for Minecraft 26.2
+
+Local build (not published). Restores library APIs that the NeoForge 1.21.1 release offers to add-ons and that Create: Central Kitchen needs. Nothing changes for players of Dragons Plus alone.
+
+### Added
+
+* `RecipeConverter` with cached conversions, emptied on every data-pack reload.
+* `PonderTagGroups` registration API for Ponder plugins (the grouped carousel in the tag screen is not ported yet).
+* `CodeReference`, `ErrorMessages` and `FieldsNullabilityUnknownByDefault` utilities.
+
+### Not restored
+
+* `BlockFreezer`, `RuntimePackResources`, `CDPRegistrate`. See `MIGRATION.md`.
+
 ## Create: Dragons Plus 1.11.4 Preview 2 for Minecraft 26.2
 
 First build for Minecraft 26.2 and Create Fly 6.0.9. This is the same library revision as the 1.21.11 Preview 2 release, rebuilt for 26.2; the public API is unchanged.
