@@ -1,6 +1,6 @@
 ## Create: Dragons Plus 1.11.4 Preview 3 for Minecraft 26.2
 
-Local build (not published). Restores library APIs that the NeoForge 1.21.1 release offers to add-ons and that Create: Central Kitchen needs. Nothing changes for players of Dragons Plus alone.
+Restores library APIs that the NeoForge 1.21.1 release offers to add-ons and that Create: Central Kitchen needs. Nothing changes for players of Dragons Plus alone, and add-ons built against 1.11.4-p2 keep working.
 
 ### Added
 
